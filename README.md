@@ -1,4 +1,76 @@
-# Binary Search Exchange Rate
+# Binary Search Exchange Rate (EN)
+
+PoC built with Java 17 and Spring Boot 4 to retrieve historical exchange rates from AwesomeAPI. This stage implements only the HTTP integration; persistence, caching, and search algorithms are out of scope.
+
+## Flow
+
+```text
+GET /api/v1/exchange-rates
+       |
+       v
+ExchangeRateController
+       |
+       v
+ExchangeRateService
+       |
+       v
+AwesomeApiClient (RestClient)
+       |
+       v
+AwesomeAPI /json/daily/{pair}/{limit}
+       |
+       v
+External DTO -> Mapper -> ExchangeRate
+```
+
+## Query
+
+```text
+GET http://localhost:8080/api/v1/exchange-rates?baseCurrency=USD&quoteCurrency=BRL&limit=30
+```
+
+Example response:
+
+```json
+[
+  {
+    "baseCurrency": "USD",
+    "quoteCurrency": "BRL",
+    "bid": 5.7276,
+    "ask": 5.7282,
+    "high": 5.734,
+    "low": 5.7279,
+    "timestamp": "2021-04-13T11:57:25Z"
+  }
+]
+```
+
+Currency codes must contain three letters, and `limit` must be between 1 and 360. Unix timestamps in seconds or milliseconds are converted to UTC `Instant` values.
+
+## Configuration
+
+In `src/main/resources/application.yaml`:
+
+```yaml
+awesome-api:
+  base-url: https://economia.awesomeapi.com.br
+  connect-timeout: 5s
+  read-timeout: 10s
+```
+
+Run the tests using Java 17 or later:
+
+```powershell
+./mvnw.cmd test
+```
+
+## External API Limitations
+
+- The daily endpoint accepts a maximum of 360 records.
+- AwesomeAPI may omit currency codes from historical records; the application uses the requested currency pair as a fallback.
+- Requests without an API key may be subject to external caching.
+- Connection failures and
+# Binary Search Exchange Rate (PT-BR)
 
 PoC em Java 17 e Spring Boot 4 para consultar cotações históricas da AwesomeAPI. Esta etapa implementa somente a integração HTTP; persistência, cache e algoritmos de busca permanecem fora do escopo.
 
