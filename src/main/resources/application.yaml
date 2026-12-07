@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: binarysearch
+
+awesome-api:
+  base-url: https://economia.awesomeapi.com.br
+  connect-timeout: 5s
+  read-timeout: 10s
