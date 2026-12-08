@@ -29,6 +29,12 @@ External DTO -> Mapper -> ExchangeRate
 GET http://localhost:8080/api/v1/exchange-rates?baseCurrency=USD&quoteCurrency=BRL&limit=30
 ```
 
+To search historical quotes by an inclusive `bid` range:
+
+```text
+GET http://localhost:8080/api/v1/exchange-rates/search?baseCurrency=USD&quoteCurrency=BRL&limit=30&minValue=5.70&maxValue=5.80
+```
+
 Example response:
 
 ```json
@@ -99,6 +105,12 @@ DTO externo -> Mapper -> ExchangeRate
 
 ```text
 GET http://localhost:8080/api/v1/exchange-rates?baseCurrency=USD&quoteCurrency=BRL&limit=30
+```
+
+Para buscar cotações históricas por um intervalo inclusivo de `bid`:
+
+```text
+GET http://localhost:8080/api/v1/exchange-rates/search?baseCurrency=USD&quoteCurrency=BRL&limit=30&minValue=5.70&maxValue=5.80
 ```
 
 Resposta de exemplo:

@@ -6,6 +6,9 @@ import br.beanascigom.binarysearch.mapper.AwesomeApiExchangeRateMapper;
 import br.beanascigom.binarysearch.model.ExchangeRate;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,6 +33,69 @@ public class ExchangeRateService {
                 normalizedBase,
                 normalizedQuote
         );
+    }
+
+    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(
+        String baseCurrency,
+        String quoteCurrency,
+        Integer limit,
+        BigDecimal minValue,
+        BigDecimal maxValue
+    ) {
+        String normalizedBase = validateCurrency(baseCurrency, "baseCurrency");
+        String normalizedQuote = validateCurrency(quoteCurrency, "quoteCurrency");
+        validateLimit(limit);
+        validateRange(minValue, maxValue);
+
+        var exchangeRates = new ArrayList<>(mapper.toDomain(
+                client.getDailyRates(normalizedBase, normalizedQuote, limit),
+                normalizedBase,
+                normalizedQuote
+        ));
+        exchangeRates.sort(Comparator.comparing(ExchangeRate::bid));
+
+        int fromIndex = lowerBound(exchangeRates, minValue);
+        int toIndex = upperBound(exchangeRates, maxValue);
+        return List.copyOf(exchangeRates.subList(fromIndex, toIndex));
+    }
+
+    private void validateRange(BigDecimal minValue, BigDecimal maxValue) {
+        if (minValue == null || maxValue == null
+                || minValue.signum() < 0
+                || maxValue.signum() < 0
+                || minValue.compareTo(maxValue) > 0) {
+            throw new InvalidExchangeRateRequestException("Parâmetros de intervalo inválidos");
+        }
+    }
+
+    private int lowerBound(List<ExchangeRate> exchangeRates, BigDecimal value) {
+        int left = 0;
+        int right = exchangeRates.size();
+
+        while (left < right) {
+            int middle = left + (right - left) / 2;
+            if (exchangeRates.get(middle).bid().compareTo(value) < 0) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+        return left;
+    }
+
+    private int upperBound(List<ExchangeRate> exchangeRates, BigDecimal value) {
+        int left = 0;
+        int right = exchangeRates.size();
+
+        while (left < right) {
+            int middle = left + (right - left) / 2;
+            if (exchangeRates.get(middle).bid().compareTo(value) <= 0) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+        return left;
     }
 
     private String validateCurrency(String currency, String field) {

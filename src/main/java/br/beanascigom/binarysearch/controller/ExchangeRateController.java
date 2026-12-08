@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -23,8 +24,22 @@ public class ExchangeRateController {
     public List<ExchangeRate> findExchangeRates(
             @RequestParam String baseCurrency,
             @RequestParam String quoteCurrency,
-            @RequestParam Integer limit
-    ) {
+            @RequestParam Integer limit) {
         return service.findExchangeRates(baseCurrency, quoteCurrency, limit);
+    }
+
+    @GetMapping("/search")
+    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(@RequestParam String baseCurrency,
+                                                                @RequestParam String quoteCurrency,
+                                                                @RequestParam Integer limit,
+                                                                @RequestParam BigDecimal minValue,
+                                                                @RequestParam BigDecimal maxValue) {
+        return service.findExchangeRatesBetweenTwoValues(
+                baseCurrency,
+                quoteCurrency,
+                limit,
+                minValue,
+                maxValue
+        );
     }
 }
