@@ -28,30 +28,18 @@ public class ExchangeRateService {
         String normalizedQuote = validateCurrency(quoteCurrency, "quoteCurrency");
         validateLimit(limit);
 
-        return mapper.toDomain(
-                client.getDailyRates(normalizedBase, normalizedQuote, limit),
-                normalizedBase,
-                normalizedQuote
-        );
+        return mapper.toDomain(client.getDailyRates(normalizedBase, normalizedQuote, limit), normalizedBase, normalizedQuote);
     }
 
-    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(
-        String baseCurrency,
-        String quoteCurrency,
-        Integer limit,
-        BigDecimal minValue,
-        BigDecimal maxValue
-    ) {
+    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(String baseCurrency, String quoteCurrency, Integer limit,
+        BigDecimal minValue, BigDecimal maxValue) {
         String normalizedBase = validateCurrency(baseCurrency, "baseCurrency");
         String normalizedQuote = validateCurrency(quoteCurrency, "quoteCurrency");
         validateLimit(limit);
         validateRange(minValue, maxValue);
 
-        var exchangeRates = new ArrayList<>(mapper.toDomain(
-                client.getDailyRates(normalizedBase, normalizedQuote, limit),
-                normalizedBase,
-                normalizedQuote
-        ));
+        var exchangeRates = new ArrayList<>(mapper.toDomain(client.getDailyRates(normalizedBase, normalizedQuote, limit),
+                normalizedBase, normalizedQuote));
         exchangeRates.sort(Comparator.comparing(ExchangeRate::bid));
 
         int fromIndex = lowerBound(exchangeRates, minValue);
@@ -60,9 +48,7 @@ public class ExchangeRateService {
     }
 
     private void validateRange(BigDecimal minValue, BigDecimal maxValue) {
-        if (minValue == null || maxValue == null
-                || minValue.signum() < 0
-                || maxValue.signum() < 0
+        if (minValue == null || maxValue == null || minValue.signum() < 0 || maxValue.signum() < 0
                 || minValue.compareTo(maxValue) > 0) {
             throw new InvalidExchangeRateRequestException("Parâmetros de intervalo inválidos");
         }

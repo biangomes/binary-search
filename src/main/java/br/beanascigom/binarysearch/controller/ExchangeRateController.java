@@ -21,25 +21,15 @@ public class ExchangeRateController {
     }
 
     @GetMapping
-    public List<ExchangeRate> findExchangeRates(
-            @RequestParam String baseCurrency,
-            @RequestParam String quoteCurrency,
-            @RequestParam Integer limit) {
+    public List<ExchangeRate> findExchangeRates(@RequestParam String baseCurrency, @RequestParam String quoteCurrency,
+                                                @RequestParam Integer limit) {
         return service.findExchangeRates(baseCurrency, quoteCurrency, limit);
     }
 
     @GetMapping("/search")
-    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(@RequestParam String baseCurrency,
-                                                                @RequestParam String quoteCurrency,
-                                                                @RequestParam Integer limit,
-                                                                @RequestParam BigDecimal minValue,
+    public List<ExchangeRate> findExchangeRatesBetweenTwoValues(@RequestParam String baseCurrency, @RequestParam String quoteCurrency,
+                                                                @RequestParam Integer limit, @RequestParam BigDecimal minValue,
                                                                 @RequestParam BigDecimal maxValue) {
-        return service.findExchangeRatesBetweenTwoValues(
-                baseCurrency,
-                quoteCurrency,
-                limit,
-                minValue,
-                maxValue
-        );
+        return service.findExchangeRatesBetweenTwoValues(baseCurrency, quoteCurrency, limit, minValue, maxValue);
     }
 }

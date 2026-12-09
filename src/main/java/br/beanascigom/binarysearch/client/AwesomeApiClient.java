@@ -15,9 +15,8 @@ import java.util.List;
 @Component
 public class AwesomeApiClient {
 
-    private static final ParameterizedTypeReference<List<AwesomeApiExchangeRateResponse>> RESPONSE_TYPE =
-            new ParameterizedTypeReference<>() {
-            };
+    private static final ParameterizedTypeReference<List<AwesomeApiExchangeRateResponse>> RESPONSE_TYPE = new ParameterizedTypeReference<>() {
+    };
 
     private final RestClient restClient;
 
@@ -25,11 +24,7 @@ public class AwesomeApiClient {
         this.restClient = awesomeApiRestClient;
     }
 
-    public List<AwesomeApiExchangeRateResponse> getDailyRates(
-            String baseCurrency,
-            String quoteCurrency,
-            int limit
-    ) {
+    public List<AwesomeApiExchangeRateResponse> getDailyRates(String baseCurrency, String quoteCurrency, int limit) {
         String pair = baseCurrency + "-" + quoteCurrency;
 
         try {
@@ -47,20 +42,11 @@ public class AwesomeApiClient {
         } catch (ExternalApiResponseException exception) {
             throw exception;
         } catch (ResourceAccessException exception) {
-            throw new ExternalApiUnavailableException(
-                    "AwesomeAPI indisponível",
-                    exception
-            );
+            throw new ExternalApiUnavailableException("AwesomeAPI indisponível", exception);
         } catch (RestClientResponseException exception) {
-            throw new ExternalApiResponseException(
-                    "AwesomeAPI retornou status HTTP inesperado",
-                    exception
-            );
+            throw new ExternalApiResponseException("AwesomeAPI retornou status HTTP inesperado", exception);
         } catch (RestClientException exception) {
-            throw new ExternalApiResponseException(
-                    "Resposta da AwesomeAPI inválida",
-                    exception
-            );
+            throw new ExternalApiResponseException("Resposta da AwesomeAPI inválida", exception);
         }
     }
 }

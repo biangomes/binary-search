@@ -16,11 +16,8 @@ public class AwesomeApiExchangeRateMapper {
 
     private static final long MILLISECONDS_THRESHOLD = 1_000_000_000_000L;
 
-    public List<ExchangeRate> toDomain(
-            List<AwesomeApiExchangeRateResponse> responses,
-            String baseCurrency,
-            String quoteCurrency
-    ) {
+    public List<ExchangeRate> toDomain(List<AwesomeApiExchangeRateResponse> responses, String baseCurrency,
+                                       String quoteCurrency) {
         if (responses == null) {
             throw new InvalidExternalResponseException("Resposta externa ausente");
         }
@@ -28,16 +25,11 @@ public class AwesomeApiExchangeRateMapper {
         String normalizedBase = normalizeCurrency(baseCurrency);
         String normalizedQuote = normalizeCurrency(quoteCurrency);
 
-        return responses.stream()
-                .map(response -> toDomain(response, normalizedBase, normalizedQuote))
+        return responses.stream().map(response -> toDomain(response, normalizedBase, normalizedQuote))
                 .toList();
     }
 
-    private ExchangeRate toDomain(
-            AwesomeApiExchangeRateResponse response,
-            String baseCurrency,
-            String quoteCurrency
-    ) {
+    private ExchangeRate toDomain(AwesomeApiExchangeRateResponse response, String baseCurrency, String quoteCurrency) {
         if (response == null) {
             throw new InvalidExternalResponseException("Registro externo ausente");
         }
@@ -45,22 +37,14 @@ public class AwesomeApiExchangeRateMapper {
         validateResponseCurrency(response.code(), baseCurrency, "base");
         validateResponseCurrency(response.codein(), quoteCurrency, "quote");
 
-        return new ExchangeRate(
-                baseCurrency,
-                quoteCurrency,
-                parseDecimal(response.bid(), "bid"),
-                parseDecimal(response.ask(), "ask"),
-                parseDecimal(response.high(), "high"),
-                parseDecimal(response.low(), "low"),
-                parseTimestamp(response.timestamp())
-        );
+        return new ExchangeRate(baseCurrency, quoteCurrency, parseDecimal(response.bid(), "bid"),
+                parseDecimal(response.ask(), "ask"), parseDecimal(response.high(), "high"),
+                parseDecimal(response.low(), "low"), parseTimestamp(response.timestamp()));
     }
 
     private void validateResponseCurrency(String value, String expected, String field) {
         if (value != null && !value.isBlank() && !expected.equalsIgnoreCase(value.trim())) {
-            throw new InvalidExternalResponseException(
-                    "Moeda externa inválida para o campo " + field
-            );
+            throw new InvalidExternalResponseException("Moeda externa inválida para o campo " + field);
         }
     }
 
@@ -72,10 +56,7 @@ public class AwesomeApiExchangeRateMapper {
         try {
             return new BigDecimal(value.trim());
         } catch (NumberFormatException exception) {
-            throw new InvalidExternalResponseException(
-                    "Valor externo inválido: " + field,
-                    exception
-            );
+            throw new InvalidExternalResponseException("Valor externo inválido: " + field, exception);
         }
     }
 
@@ -90,14 +71,9 @@ public class AwesomeApiExchangeRateMapper {
                 throw new InvalidExternalResponseException("Timestamp externo negativo");
             }
 
-            return unixValue >= MILLISECONDS_THRESHOLD
-                    ? Instant.ofEpochMilli(unixValue)
-                    : Instant.ofEpochSecond(unixValue);
+            return unixValue >= MILLISECONDS_THRESHOLD ? Instant.ofEpochMilli(unixValue) : Instant.ofEpochSecond(unixValue);
         } catch (NumberFormatException | DateTimeException | ArithmeticException exception) {
-            throw new InvalidExternalResponseException(
-                    "Timestamp externo inválido",
-                    exception
-            );
+            throw new InvalidExternalResponseException("Timestamp externo inválido", exception);
         }
     }
 

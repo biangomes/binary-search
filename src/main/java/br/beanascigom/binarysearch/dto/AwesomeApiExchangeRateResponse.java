@@ -11,6 +11,5 @@ public record AwesomeApiExchangeRateResponse(
         String bid,
         String ask,
         String timestamp,
-        @JsonProperty("create_date") String createDate
-) {
+        @JsonProperty("create_date") String createDate) {
 }
